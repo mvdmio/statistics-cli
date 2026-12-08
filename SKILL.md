@@ -1,6 +1,6 @@
 ---
 name: statistics
-description: Use the `statistics` command-line tool to read and manage a Statistics Account (Projects, Requests, Tags, and the numbers built on them: Active Users, Throughput, and Response Time) through its REST API. Use it when a person asks you to look something up in Statistics or change a Project. Every command prints JSON.
+description: Use the `statistics` command-line tool to read and manage a Statistics Account (Projects, Requests, Tags, and the numbers built on them: Active Users, Throughput, and Response Time) through its REST API. Use it when a person asks you to look something up in Statistics, change a Project, or export its raw records. Every command prints JSON.
 ---
 
 # statistics
@@ -75,6 +75,32 @@ Every REST operation is a command: `statistics <group> <action>`, both in kebab-
 
 A group or action the CLI does not know makes it fetch the API's description again, so a new operation works at
 once. A command that is still unknown is a usage mistake.
+
+## Export
+
+`statistics export <project-id> --out <dir>` writes every raw record of a Project that arrived since the last run
+into files in `<dir>`. Use it to give the person their own copy of the records. The generated `exports …`
+commands cannot read these answers, so use this command instead. The records hold people's data, such as user ids
+and URLs.
+
+- Each run writes one `<kind>-<run time>.ndjson` file per kind that has new records, one JSON record per line, as
+  the API sent it. The kinds are `requests`, `page-views`, `conversions`, `app-activity`, `track-events`,
+  `app-users`, and `customers`. The run time is UTC, such as `20261116T030000Z`.
+- The first run in a new folder reads all history, so it can write large files. A record that arrived less than
+  60 seconds ago comes with a later run.
+- `<dir>/statistics-export.json` holds the host, the Project id, and where each kind stopped. Leave it there: the
+  next run resumes from it. A folder of another Project or host is refused (exit 2).
+- It prints `{"projectId":…,"runAt":…,"kinds":{"requests":{"records":…,"file":…},…}}`, with `"file": null` for a
+  kind with nothing new.
+- A failed run exits 1. Kinds that finished keep their files and their place. The kind that failed leaves no file,
+  and the next run reads it again. A killed run can leave a `.ndjson.partial` file; the next run removes it.
+
+For a daily export, give the person a cron line, with `STATISTICS_TOKEN` set to their Personal token in the
+crontab:
+
+```sh
+0 3 * * * statistics export 12 --out /data/statistics
+```
 
 ## Output and exit codes
 

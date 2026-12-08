@@ -46,13 +46,23 @@ pub fn print_response(response: Response<ureq::Body>) -> Result<(), Failure> {
 
 /// The JSON body of a success, or the failure `print_response` would report for an error.
 pub fn read_json(response: Response<ureq::Body>) -> Result<Value, Failure> {
+    let bytes = read_all(&mut success_body(response)?)?;
+    serde_json::from_slice(&bytes).map_err(invalid_json)
+}
+
+/// The body of a success, to read as it arrives, or the failure `print_response` would report for an error.
+pub fn success_body(response: Response<ureq::Body>) -> Result<impl Read, Failure> {
     let status = response.status().as_u16();
     let content_type = header_text(&response, header::CONTENT_TYPE);
-    let bytes = read_all(&mut response.into_body().into_reader())?;
+    let mut reader = response.into_body().into_reader();
     if status >= 400 {
-        return Err(problem(status, content_type.as_deref(), bytes));
+        return Err(problem(
+            status,
+            content_type.as_deref(),
+            read_all(&mut reader)?,
+        ));
     }
-    serde_json::from_slice(&bytes).map_err(invalid_json)
+    Ok(reader)
 }
 
 fn invalid_json(error: serde_json::Error) -> Failure {
@@ -112,6 +122,7 @@ fn read_all(reader: &mut impl Read) -> Result<Vec<u8>, Failure> {
     Ok(bytes)
 }
 
-fn network(error: io::Error) -> Failure {
+/// A body that broke off part-way.
+pub fn network(error: io::Error) -> Failure {
     Failure::local(ErrorCode::Network, error.to_string())
 }

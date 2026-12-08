@@ -65,7 +65,6 @@ fn skill_mentions_no_cut_feature() {
         "download",
         "odata",
         "--file",
-        "--out",
     ] {
         assert!(!skill.contains(absent), "skill still mentions {absent}");
     }

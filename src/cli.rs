@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use clap::{Args, Parser, Subcommand};
 
 /// Command-line tool for the Statistics REST API. Every command prints JSON.
@@ -27,6 +29,16 @@ pub enum Command {
 
     /// Make one raw call to the REST API with the current credential.
     Api(ApiArgs),
+
+    /// Write every record of a Project that arrived since the last run to NDJSON files in a folder.
+    Export {
+        /// The Project id, from `statistics projects list`.
+        project_id: u64,
+
+        /// The folder for the files and the state file `statistics-export.json`; created when missing.
+        #[arg(long, value_name = "DIR")]
+        out: PathBuf,
+    },
 
     /// Print the Agent skill file: when and how to use this CLI, as Markdown.
     Skill,

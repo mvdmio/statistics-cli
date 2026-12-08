@@ -36,7 +36,7 @@ CI runs format, lint, and test on Linux, macOS, and Windows for every push and p
 - `src/generated.rs`: builds the generated commands beside the hand-written ones. `src/dispatch.rs`: turns their
   arguments into the request.
 - `src/failure.rs`, `src/output.rs`: errors, exit codes, and JSON printing.
-- `src/login.rs`, `src/logout.rs`, `src/status.rs`, `src/accounts.rs`, `src/api.rs`,
+- `src/login.rs`, `src/logout.rs`, `src/status.rs`, `src/accounts.rs`, `src/api.rs`, `src/export.rs`,
   `src/skill.rs`: the commands.
 - `SKILL.md`: the Agent skill file. `statistics skill` prints it, built into the binary, so a change to it ships
   with the next release.

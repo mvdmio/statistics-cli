@@ -552,6 +552,7 @@ dependencies = [
  "base64",
  "clap",
  "dirs",
+ "flate2",
  "httpdate",
  "open",
  "percent-encoding",

@@ -145,7 +145,7 @@ statistics requests list --from 2026-10-01 --to 2026-10-07 --tag env=prod --page
   argument with its type.
 
 The hand-written commands (`login`, `logout`, `status`, `accounts list`, `accounts switch`, `api`,
-`skill`, and `--version`) never need the description, and win over a generated command of the same name. Other actions in the
+`export`, `skill`, and `--version`) never need the description, and win over a generated command of the same name. Other actions in the
 same group stay reachable. A hand-written command without actions, such as `status`, hides a generated
 group of the same name.
 
@@ -165,6 +165,40 @@ fails with `network`.
 
 A new operation reaches you by itself. When you type a group or action the copy does not know, the CLI fetches a
 fresh copy at once, even within the hour. If the command is still unknown, it is a usage mistake (exit 2).
+
+## Export
+
+```sh
+statistics export 12 --out /data/statistics
+```
+
+`export` writes every raw record of a Project that arrived since the last run into files in the `--out` folder. A
+cron line gives you a daily copy with no code of your own, with `STATISTICS_TOKEN` set to a Personal token in the
+crontab:
+
+```sh
+0 3 * * * statistics export 12 --out /data/statistics
+```
+
+- **Files.** For each kind (`requests`, `page-views`, `conversions`, `app-activity`, `track-events`, `app-users`,
+  `customers`) the run writes one new file, `<kind>-<run time>.ndjson`, with the lines exactly as the API sent
+  them. The run time is the UTC moment the run started, such as `20261116T030000Z`. A kind with nothing new gets
+  no file.
+- **First run.** In a new folder (it is created) every kind starts at the Project's first record, so the run
+  backfills all history and may write large files. A record that arrived less than 60 seconds ago comes with a
+  later run.
+- **State file.** `statistics-export.json` in the folder holds the host, the Project id, and the last cursor of
+  each kind. A kind's cursor is saved only after its file is complete. A folder whose state file names another
+  Project or host, or does not parse, is refused (exit 2) and left as it is.
+- **A failed run** exits 1. Kinds that already finished keep their files and cursors. The kind that failed leaves
+  no file and keeps its old cursor, so the next run reads it again: records can repeat, but none is skipped. A
+  killed run can leave a `<kind>-<run time>.ndjson.partial` file, which the next run deletes. One case leaves a
+  complete file behind a failure: when only the state file could not be saved, and the next run then writes those
+  records again.
+- **Output.** `{"projectId":12,"runAt":"2026-11-16T03:00:00Z","kinds":{"requests":{"records":1234,"file":"requests-20261116T030000Z.ndjson"},"page-views":{"records":0,"file":null},…}}`,
+  with every kind present.
+
+Run one export into a folder at a time.
 
 ## Raw calls
 

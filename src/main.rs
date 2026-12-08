@@ -7,6 +7,7 @@ mod credential;
 mod description;
 mod discovery;
 mod dispatch;
+mod export;
 mod failure;
 mod generated;
 mod http;
@@ -88,6 +89,7 @@ fn run(cli: Cli) -> Result<(), Failure> {
         Command::Status => status::run(),
         Command::Accounts(command) => accounts::run(command),
         Command::Api(args) => api::run(args),
+        Command::Export { project_id, out } => export::run(project_id, &out),
         Command::Skill => skill::run(),
     }
 }
