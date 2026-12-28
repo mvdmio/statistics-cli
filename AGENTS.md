@@ -14,7 +14,7 @@ Rust crate `statistics-cli`, binary `statistics`: a command-line tool for the St
 - Lint: `cargo clippy --all-targets -- -D warnings`
 - Format: `cargo fmt` (CI runs `cargo fmt --check`)
 
-CI runs format, lint, and test on Linux, macOS, and Windows for every push and pull request.
+CI runs format, lint, and test on Linux, macOS, and Windows for every pull request and for every push to `master`, so a push to a pull request's branch runs once, under the pull request.
 
 ## Layout
 
