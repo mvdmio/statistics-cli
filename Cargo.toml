@@ -1,6 +1,6 @@
 [package]
 name = "statistics-cli"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Command-line tool for the Statistics REST API, built for people and their Agents."
 license = "MIT"
