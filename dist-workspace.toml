@@ -14,3 +14,7 @@ hosting = "github"
 install-updater = false
 # Build releases only for a pushed version tag, never for a pull request
 pr-run-mode = "skip"
+
+# dist 0.32's default for this target is macos-14, a runner GitHub has retired
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
